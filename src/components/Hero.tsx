@@ -1,96 +1,188 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Download, ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowDown, FileDown, Mail, MapPin } from 'lucide-react';
+import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import { personalInfo, yearsOfExperience } from '../data/profileData';
+import CodeWindow from './CodeWindow';
+import Magnetic from './ui/Magnetic';
+import Counter from './ui/Counter';
 
-const Hero = () => {
+const ease = [0.22, 1, 0.36, 1] as const;
+
+function RotatingRole() {
+  const roles = personalInfo.rotatingRoles;
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setI((n) => (n + 1) % roles.length), 2600);
+    return () => clearInterval(id);
+  }, [roles.length]);
   return (
-    <section className="relative min-h-[90vh] flex flex-col lg:flex-row items-center justify-between py-20 gap-12 lg:gap-8">
-      <motion.div
-        initial={{ opacity: 0, x: -50 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.5 }}
-        className="max-w-3xl flex-1 relative z-10"
-      >
-        <div className="justify-center lg:justify-start lg:flex grid items-center gap-4 mb-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.1, duration: 0.5 }}
-            className="lg:hidden w-64 h-64 md:align-center rounded-full overflow-hidden glassmorphism border border-white/10 shadow-lg shadow-electric-blue/20 p-1 bg-gradient-to-tr from-electric-blue/30 to-transparent shrink-0"
-          >
-            <img
-              src={`${import.meta.env.BASE_URL}images/profile.jpg`}
-              alt="Jaimik Chauhan"
-              className="w-full h-full object-cover rounded-full"
-            />
-          </motion.div>
+    <span className="relative inline-flex h-[1.35em] overflow-hidden align-bottom">
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={roles[i]}
+          initial={{ y: '100%', opacity: 0, filter: 'blur(6px)' }}
+          animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
+          exit={{ y: '-100%', opacity: 0, filter: 'blur(6px)' }}
+          transition={{ duration: 0.5, ease }}
+          className="text-gradient whitespace-nowrap text-[0.95em]"
+        >
+          {roles[i]}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="inline-block px-3 py-1 rounded-full bg-electric-blue/10 border border-electric-blue/20 text-electric-blue text-sm font-medium tracking-wide"
-          >
-            Full-Stack Engineer
-          </motion.div>
-        </div>
+/** Letters rise in one by one with a slight tilt, then lift on hover. */
+function HoverName({ word, delay, dot }: { word: string; delay: number; dot?: boolean }) {
+  const chars = dot ? [...word, '.'] : [...word];
+  return (
+    <span className="mr-[0.22em] inline-block overflow-hidden pb-2 last:mr-0">
+      {chars.map((ch, i) => (
+        <motion.span
+          key={i}
+          className={`inline-block cursor-default ${dot && i === chars.length - 1 ? 'text-accent' : ''}`}
+          initial={{ y: '110%', rotate: 10 }}
+          animate={{ y: 0, rotate: 0 }}
+          transition={{ duration: 0.9, delay: delay + i * 0.045, ease }}
+          whileHover={{ y: -10, color: '#22d3ee', transition: { type: 'spring', stiffness: 500, damping: 12 } }}
+        >
+          {ch}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
 
-        <h1 className="text-5xl md:text-7xl font-bold font-sans tracking-tight mb-6 text-crisp-white">
-          Hi, I'm <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-blue-300">Jaimik Chauhan</span>.
-        </h1>
+export default function Hero() {
+  const years = Math.round(yearsOfExperience());
 
-        <p className="text-lg md:text-2xl text-slate-300 mb-10 max-w-2xl leading-relaxed">
-          Versatile Full-Stack Developer experienced in collaborating across teams to design responsive frontends and robust backends that power efficient, user-centric applications.
-          Expertise in <strong className="text-white font-medium">React</strong>, <strong className="text-white font-medium">Angular</strong>, <strong className="text-white font-medium">Node.js</strong>, and <strong className="text-white font-medium">Spring Boot</strong>.
-        </p>
+  const quick = [
+    { node: <Counter to={years} prefix="~" />, label: 'years experience' },
+    { node: <Counter to={20} suffix="+" />, label: 'reusable components' },
+    { node: <span className="whitespace-nowrap">Java/TS</span>, label: 'primary languages' },
+  ];
 
-        <div className="flex flex-col sm:flex-row gap-4">
+  return (
+    <section id="top" className="relative flex min-h-[100svh] items-center pb-16 pt-32 lg:pt-28">
+      <div className="grid w-full grid-cols-1 items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
+        <div className="min-w-0">
           <motion.a
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            href={`${import.meta.env.BASE_URL}Jaimik_Chauhan_Resume.pdf`}
-            download="Jaimik_Chauhan_Resume.pdf"
-            className="flex items-center justify-center gap-2 bg-electric-blue hover:bg-blue-600 text-white px-8 py-4 rounded-xl font-medium transition-colors shadow-lg shadow-blue-500/25"
+            href="#experience"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease }}
+            className="group mb-7 inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] py-1.5 pl-1.5 pr-4 text-sm backdrop-blur transition-colors hover:border-accent/50"
           >
-            <Download size={20} />
-            Download Resume
+            <img src={personalInfo.photo} alt="" className="h-7 w-7 rounded-full object-cover ring-1 ring-white/20" />
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping2 rounded-full bg-mint" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-mint" />
+            </span>
+            <span className="text-slate-300">
+              {personalInfo.currentRole} at <span className="font-medium text-white">{personalInfo.currentCompany}</span>
+            </span>
+            <span className="text-accent transition-transform group-hover:translate-x-0.5">→</span>
           </motion.a>
 
-          <motion.a
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            href="#projects"
-            className="flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 text-white px-8 py-4 rounded-xl font-medium transition-colors border border-white/10 glassmorphism"
+          <h1 className="font-display text-[clamp(2.75rem,8vw,5.75rem)] font-bold leading-[0.95] tracking-tight text-white">
+            <HoverName word="Jaimik" delay={0.1} />
+            <HoverName word="Chauhan" delay={0.37} dot />
+          </h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.4, ease }}
+            className="mt-5 font-display text-xl font-medium text-slate-300 sm:text-2xl"
           >
-            View Projects
-            <ChevronRight size={20} />
-          </motion.a>
-        </div>
-      </motion.div>
+            <span className="block">{personalInfo.role}</span>
+            <span className="mt-1 flex items-center gap-2 text-lg sm:text-xl">
+              <span className="font-mono text-sm text-accent">&gt;</span>
+              <RotatingRole />
+            </span>
+          </motion.p>
 
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8, x: 50 }}
-        animate={{ opacity: 1, scale: 1, x: 0 }}
-        transition={{ delay: 0.2, duration: 0.6, type: "spring" }}
-        className="hidden lg:block flex-1 w-full max-w-lg mx-auto relative z-10"
-      >
-        <div className="relative aspect-[4/5] md:aspect-square rounded-[2.5rem] md:rounded-[3rem] overflow-hidden glassmorphism border border-white/10 shadow-2xl shadow-electric-blue/20 p-2 bg-gradient-to-tr from-electric-blue/20 to-transparent group">
-          <div className="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-[2.5rem] md:rounded-[3rem] pointer-events-none" />
-          <div className="absolute inset-0 bg-electric-blue/10 mix-blend-overlay group-hover:bg-transparent transition-colors duration-500 z-10" />
-          <img
-            src={`${import.meta.env.BASE_URL}images/profile.jpg`}
-            alt="Jaimik Chauhan"
-            className="w-full h-full object-cover rounded-[2.3rem] md:rounded-[2.8rem] transform group-hover:scale-105 transition-transform duration-700"
-          />
-        </div>
-      </motion.div>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.5, ease }}
+            className="mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg"
+          >
+            {personalInfo.summary}
+          </motion.p>
 
-      {/* Background decoration */}
-      <div className="absolute right-0 top-1/4 -z-10 opacity-20 hidden lg:block">
-        <div className="w-96 h-96 bg-electric-blue rounded-full mix-blend-screen filter blur-[128px]"></div>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.6, ease }}
+            className="mt-9 flex flex-col gap-3 sm:flex-row"
+          >
+            <Magnetic>
+              <a href={personalInfo.resume} download className="btn-primary group w-full sm:w-auto">
+                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                <FileDown size={18} /> Download resume
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a href={`mailto:${personalInfo.email}`} className="btn-ghost w-full sm:w-auto">
+                <Mail size={18} /> Contact me
+              </a>
+            </Magnetic>
+          </motion.div>
+
+          {/* quick stats recruiters scan for */}
+          <motion.dl
+            initial="hidden"
+            animate="show"
+            variants={{ show: { transition: { staggerChildren: 0.1, delayChildren: 0.75 } } }}
+            className="mt-10 grid max-w-lg grid-cols-3 divide-x divide-white/[0.08] rounded-xl border border-white/[0.08] bg-white/[0.02]"
+          >
+            {quick.map((q) => (
+              <motion.div key={q.label} variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }} className="px-4 py-3">
+                <dd className="font-display text-xl font-semibold text-white sm:text-2xl">{q.node}</dd>
+                <dt className="mt-0.5 text-[11px] leading-tight text-slate-500 sm:text-xs">{q.label}</dt>
+              </motion.div>
+            ))}
+          </motion.dl>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.7, delay: 0.9 }}
+            className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-slate-500"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin size={15} /> {personalInfo.location}
+            </span>
+            <a href={personalInfo.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
+              <FaLinkedin size={15} /> LinkedIn
+            </a>
+            <a href={personalInfo.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
+              <FaGithub size={15} /> GitHub
+            </a>
+          </motion.div>
+        </div>
+
+        <div className="relative mx-auto w-full min-w-0 max-w-xl lg:max-w-none">
+          <CodeWindow />
+        </div>
       </div>
+
+      <motion.a
+        href="#about"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.6 }}
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-slate-500 transition-colors hover:text-white md:flex"
+        aria-label="Scroll to about"
+      >
+        scroll
+        <motion.span animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.8 }}>
+          <ArrowDown size={14} />
+        </motion.span>
+      </motion.a>
     </section>
   );
-};
-
-export default Hero;
+}

@@ -1,77 +1,77 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Mail, Check, Copy } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUp, FileDown } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import { personalInfo } from '../data/profileData';
 
-const Footer = () => {
-  const [copied, setCopied] = useState(false);
-  const email = "jaimik.chauhan06@gmail.com";
-
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+export default function Footer() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const on = () => setShow(window.scrollY > 900);
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
 
   return (
-    <footer className="py-12 border-t border-white/10 mt-20 relative overflow-hidden">
-      {/* Background glow */}
-      <div className="absolute left-1/2 top-0 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-electric-blue/50 to-transparent"></div>
-
-      <div className="container mx-auto px-6 max-w-4xl flex flex-col items-center">
-        <h2 className="text-2xl font-bold mb-4">Let's Connect</h2>
-        <p className="text-slate-400 text-center mb-8 max-w-md">
-          Currently open for new opportunities. Feel free to reach out if you have a question or just want to say hi!
-        </p>
-
-        <div className="flex gap-6 mb-12">
-          <motion.a
-            whileHover={{ scale: 1.1, y: -2 }}
-            whileTap={{ scale: 0.9 }}
-            href="https://github.com/jaimik64" // Provide actual github if different
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-12 h-12 rounded-full glassmorphism flex items-center justify-center text-slate-300 hover:text-white hover:border-electric-blue/50 transition-colors"
-          >
-            <FaGithub size={20} />
-          </motion.a>
-
-          <motion.a
-            whileHover={{ scale: 1.1, y: -2 }}
-            whileTap={{ scale: 0.9 }}
-            href="https://linkedin.com/in/jaimikchauhan64"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-12 h-12 rounded-full glassmorphism flex items-center justify-center text-slate-300 hover:text-white hover:border-electric-blue/50 transition-colors"
-          >
-            <FaLinkedin size={20} />
-          </motion.a>
-        </div>
-
-        <div className="flex items-center gap-2 bg-slate-800/50 border border-white/10 rounded-2xl p-2 mb-8 glassmorphism">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/5 text-slate-300">
-            <Mail size={18} />
+    <>
+      <footer className="border-t border-white/[0.06]">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-slate-500 sm:flex-row sm:px-8">
+          <div className="font-mono text-xs">
+            © {new Date().getFullYear()} {personalInfo.name} · Built with React, TypeScript &amp; Framer Motion
           </div>
-          <span className="text-slate-300 font-medium px-2 truncate sm:max-w-none max-w-[150px]">
-            {email}
-          </span>
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleCopyEmail}
-            className="ml-2 flex items-center gap-2 bg-electric-blue/20 hover:bg-electric-blue text-electric-blue hover:text-white px-4 py-2 text-sm font-medium rounded-xl transition-colors"
-          >
-            {copied ? <Check size={16} /> : <Copy size={16} />}
-            {copied ? 'Copied!' : 'Copy'}
-          </motion.button>
+          <div className="flex items-center gap-4">
+            <a href={personalInfo.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="transition-colors hover:text-white">
+              <FaGithub size={18} />
+            </a>
+            <a href={personalInfo.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="transition-colors hover:text-white">
+              <FaLinkedin size={18} />
+            </a>
+          </div>
         </div>
+      </footer>
 
-        <p className="text-slate-500 text-sm">
-          © {new Date().getFullYear()} Jaimik Chauhan
-        </p>
-      </div>
-    </footer>
+      {/* floating résumé pill, once the visitor has scrolled past the hero */}
+      <AnimatePresence>
+        {show && (
+          <motion.a
+            href={personalInfo.resume}
+            download
+            initial={{ opacity: 0, y: 20, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.9 }}
+            whileHover={{ y: -3 }}
+            className="group fixed bottom-6 left-6 z-40 hidden items-center gap-3 rounded-full border border-white/10 bg-ink-800/90 py-2 pl-2 pr-4 text-sm shadow-2xl shadow-black/50 backdrop-blur transition-colors hover:border-accent/60 md:flex"
+          >
+            <span className="relative">
+              <img src={personalInfo.photo} alt="" className="h-8 w-8 rounded-full object-cover" />
+                          </span>
+            <span className="leading-tight">
+              <span className="block text-xs text-slate-400">
+                {personalInfo.name} · {personalInfo.role}
+              </span>
+              <span className="flex items-center gap-1 text-slate-200">
+                <FileDown size={13} className="text-accent" /> Download resume
+              </span>
+            </span>
+          </motion.a>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {show && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0.8, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 10 }}
+            whileHover={{ y: -3 }}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="fixed bottom-6 right-6 z-40 grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-ink-800/90 text-slate-200 shadow-xl backdrop-blur transition-colors hover:border-accent hover:text-accent"
+            aria-label="Back to top"
+          >
+            <ArrowUp size={18} />
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </>
   );
-};
-
-export default Footer;
+}
